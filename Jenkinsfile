@@ -86,8 +86,10 @@ pipeline {
                         docker push "${REMOTE_BACKEND}"
                         docker push "${REMOTE_FRONTEND}"
 
-                        docker image inspect "${REMOTE_BACKEND}" --format '{{index .RepoDigests 0}}' > "${WORKSPACE}/backend.digest"
-                        docker image inspect "${REMOTE_FRONTEND}" --format '{{index .RepoDigests 0}}' > "${WORKSPACE}/frontend.digest"
+                        BACKEND_SHA="$(docker image inspect "${REMOTE_BACKEND}" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep "^${REMOTE_BACKEND%@*}@" | head -n 1)"
+                        FRONTEND_SHA="$(docker image inspect "${REMOTE_FRONTEND}" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep "^${REMOTE_FRONTEND%@*}@" | head -n 1)"
+                        echo "${BACKEND_SHA}" > "${WORKSPACE}/backend.digest"
+                        echo "${FRONTEND_SHA}" > "${WORKSPACE}/frontend.digest"
 
                         cat "${WORKSPACE}/backend.digest"
                         cat "${WORKSPACE}/frontend.digest"
